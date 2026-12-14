@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ocean Prism • Soạn & Kiểm Hàng Nhanh</title>
+  <style>
+    :root {
+      --bg-deep: #051329;
+      --bg-mid: #0a2d5e;
+      --bg-light: #135496;
+      --glass: rgba(255, 255, 255, 0.13);
+      --glass-strong: rgba(255, 255, 255, 0.21);
+      --glass-dark: rgba(5, 16, 38, 0.48);
+      --border: rgba(255, 255, 255, 0.26);
+      --text: #f4f9ff;
+      --muted: rgba(226, 240, 255, 0.78);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --rainbow: linear-gradient(90deg, #38bdf8, #60a5fa, #a78bfa, #f472b6, #fbbf24, #34d399, #38bdf8);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.36), transparent 44%),
+        radial-gradient(circle at 88% 15%, rgba(244, 114, 182, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(52, 211, 153, 0.20), transparent 48%),
+        linear-gradient(155deg, var(--bg-deep), var(--bg-mid) 52%, var(--bg-light));
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 44px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(2, 10, 28, 0.38);
+    }
+
+    /* Hiệu ứng glass lướt qua */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.16) 46%,
+        rgba(125, 211, 252, 0.12) 52%,
+        transparent 78%
+      );
+      transform: translateX(-130%);
+      animation: glassSweep 6.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glassSweep {
+      0%, 62% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+
+    .rainbow-top {
+      padding-top: 21px;
+    }
+
+    .rainbow-top::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--rainbow);
+      background-size: 200% 100%;
+      animation: prismFlow 6s linear infinite;
+    }
+
+    @keyframes prismFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    h1 {
+      margin: 10px 0 6px;
+      font-size: 24px;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .clock-bar {
+      background: var(--glass-dark);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .time-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .meta-box {
+      background: rgba(5, 16, 38, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-box strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .stat-val.ok { color: var(--ok); }
+    .stat-val.warn { color: var(--warn); }
+
+    .unit-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .unit-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--rainbow);
+      background-size: 200% 100%;
+      transition: width 0.25s ease;
+    }
+
+    .notice {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .notice.done {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      color: var(--text);
+      background: var(--glass-dark);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    textarea::placeholder, input::placeholder {
+      color: rgba(226, 240, 255, 0.48);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 0.9fr 1fr 1.2fr;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: end;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-prism {
+      background: linear-gradient(120deg, #38bdf8, #818cf8, #f472b6, #fbbf24);
+      color: #061328;
+      border: none;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(120deg, #38bdf8, #a78bfa);
+      color: #061328;
+      border-color: transparent;
+    }
+
+    .item {
+      background: rgba(5, 17, 40, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 17px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .item.is-done {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(8, 36, 48, 0.48);
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .unit-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      vertical-align: middle;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.ok {
+      background: rgba(52, 211, 153, 0.22);
+      color: #6ee7b7;
+    }
+
+    .badge.warn {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qty-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:active {
+      transform: scale(0.94);
+    }
+
+    .quick-fill-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .log-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .log-entry {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 19, 44, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="card rainbow-top">
+      <div class="pill">✨ Ocean Prism • Soạn & Kiểm Hàng Nhanh</div>
+      <h1>Kiểm Kê Lấy Hàng Chuẩn Xác</h1>
+      <p class="sub">Dán tin nhắn đơn hàng để tự động tách tên, số lượng, phân loại Thùng / Cái / Cuộn / Cây / Sợi và theo dõi thời gian lấy hàng.</p>
+      <div class="clock-bar">
+        <span id="liveClock">--/--/---- --:--:--</span>
+        <span style="color:#6ee7b7;">● Tự động nhận đơn: BẬT</span>
+      </div>
+      <div class="time-meta">
+        <div class="meta-box">
+          Bắt đầu lấy hàng
+          <strong id="startTimeText">Chưa bắt đầu</strong>
+        </div>
+        <div class="meta-box">
+          Lần lấy gần nhất
+          <strong id="lastPickTimeText">Chưa lấy món nào</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tổng quan số lượng -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Tổng Mặt Hàng</div>
+        <div class="stat-val" id="sumItems">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Đã Lấy Đủ</div>
+        <div class="stat-val ok" id="sumDone">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Còn Thiếu</div>
+        <div class="stat-val warn" id="sumMissing">0</div>
+      </div>
+    </div>
+
+    <!-- Tiến độ & phân loại đơn vị -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Tiến độ soạn đơn</strong>
+        <span id="progressText">0 / 0 đơn vị (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="notice" id="statusNotice">
+        Dán tin nhắn đơn hàng vào ô bên dưới — hệ thống tự động tách và thêm ngay mà không cần bấm nút.
+      </div>
+      <div class="unit-summary" id="unitSummary"></div>
+    </div>
+
+    <!-- Chế độ dán nhanh tin nhắn đơn hàng -->
+    <div class="card">
+      <label for="autoMsgInput">⚡ Dán nhanh tin nhắn đơn hàng (Tự thêm ngay khi dán hoặc ngưng gõ)</label>
+      <textarea
+        id="autoMsgInput"
+        placeholder="Dán tin nhắn từ Zalo/Messenger vào đây, ví dụ:&#10;VM 13 1 THÙNG&#10;BÓP 3M 2 CÂY&#10;DÂY ĐIỆN 2.5 3 CUỘN&#10;BU LÔNG M10 20 CÁI"
+      ></textarea>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn" id="clearInputBtn" type="button">Xoá ô dán</button>
+        <button class="btn btn-prism" id="copyReportBtn" type="button">📋 Sao chép báo cáo thiếu/đủ</button>
+      </div>
+    </div>
+
+    <!-- Thêm thủ công dự phòng -->
+    <div class="card">
+      <label>➕ Thêm lẻ thủ công (khi cần nhập nhanh 1 món)</label>
+      <div class="grid-2" style="margin-top:0;">
+        <div>
+          <label for="manualCode">Mã hàng (tuỳ chọn)</label>
+          <input id="manualCode" type="text" placeholder="VD: VM 13" />
+        </div>
+        <div>
+          <label for="manualName">Tên hàng hoá *</label>
+          <input id="manualName" type="text" placeholder="VD: Đá cắt, Bóp 3M..." />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label for="manualQty">Số lượng *</label>
+          <input id="manualQty" type="number" min="1" step="any" value="1" />
+        </div>
+        <div>
+          <label for="manualUnit">Phân loại</label>
+          <select id="manualUnit">
+            <option value="Cái">Cái</option>
+            <option value="Thùng">Thùng</option>
+            <option value="Cuộn">Cuộn</option>
+            <option value="Cây">Cây</option>
+            <option value="Sợi">Sợi</option>
+            <option value="Hộp">Hộp</option>
+            <option value="Bịch">Bịch</option>
+            <option value="Bộ">Bộ</option>
+            <option value="Kg">Kg</option>
+            <option value="Mét">Mét</option>
+          </select>
+        </div>
+        <button class="btn btn-prism" id="manualAddBtn" type="button">+ Thêm Vào Đơn</button>
+      </div>
+    </div>
+
+    <!-- Danh sách hàng & lọc theo phân loại / trạng thái -->
+    <div class="card">
+      <label for="searchInput">🔍 Tìm nhanh theo tên, mã hàng hoặc đơn vị</label>
+      <input id="searchInput" type="text" placeholder="Tìm tên hàng, Thùng, Cái, Cuộn..." />
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab-btn active" data-filter="ALL" type="button">Tất cả</button>
+        <button class="tab-btn" data-filter="MISSING" type="button">Còn thiếu</button>
+        <button class="tab-btn" data-filter="DONE" type="button">Đã lấy đủ</button>
+        <button class="tab-btn" data-filter="Thùng" type="button">Thùng</button>
+        <button class="tab-btn" data-filter="Cái" type="button">Cái</button>
+        <button class="tab-btn" data-filter="Cuộn" type="button">Cuộn</button>
+        <button class="tab-btn" data-filter="Cây" type="button">Cây</button>
+        <button class="tab-btn" data-filter="Sợi" type="button">Sợi</button>
+      </div>
+
+      <div id="itemsContainer"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn" id="resetPickedBtn" type="button">↺ Đặt lại số đã lấy</button>
+        <button class="btn" id="clearAllBtn" type="button">🗑 Xoá toàn bộ đơn</button>
+      </div>
+    </div>
+
+    <!-- Nhật ký thời gian lấy hàng -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>🕒 Lịch sử & thời gian lấy hàng</strong>
+        <button class="btn" id="clearLogsBtn" type="button" style="padding:5px 10px;font-size:11.5px;">Xoá lịch sử</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ocean_prism_warehouse_v2";
+
+    const UNIT_ALIASES = {
+      THUNG: "Thùng",
+      CAI: "Cái",
+      CHIEC: "Cái",
+      CUON: "Cuộn",
+      CAY: "Cây",
+      SOI: "Sợi",
+      HOP: "Hộp",
+      BICH: "Bịch",
+      GOI: "Gói",
+      BO: "Bộ",
+      VIEN: "Viên",
+      KG: "Kg",
+      M: "Mét",
+      MET: "Mét",
+      LIT: "Lít"
+    };
+
+    const UNIT_REGEX_LIST = [
+      "THÙNG", "THUNG",
+      "CÁI", "CAI", "CHIẾC", "CHIEC",
+      "CUỘN", "CUON",
+      "CÂY", "CAY",
+      "SỢI", "SOI",
+      "HỘP", "HOP",
+      "BỊCH", "BICH",
+      "GÓI", "GOI",
+      "BỘ", "BO",
+      "VIÊN", "VIEN",
+      "KG", "MÉT", "MET", "M", "LÍT", "LIT"
+    ];
+
+    let state = loadState();
+    let currentFilter = "ALL";
+    let typingTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            processedLines: parsed.processedLines || {},
+            startTime: parsed.startTime || "",
+            lastPickTime: parsed.lastPickTime || ""
+          };
+        }
+      } catch (e) {}
+      return {
+        items: [],
+        logs: [],
+        processedLines: {},
+        startTime: "",
+        lastPickTime: ""
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2100);
+    }
+
+    function stripAccents(str) {
+      return String(str)
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D");
+    }
+
+    function getStamp() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return {
+        clock: `${dd}/${mm}/${yyyy} • ${hh}:${mi}:${ss}`,
+        short: `${dd}/${mm} ${hh}:${mi}:${ss}`
+      };
+    }
+
+    function normalizeUnit(raw) {
+      if (!raw) return "Cái";
+      const clean = raw.trim();
+      const key = stripAccents(clean).toUpperCase();
+      if (UNIT_ALIASES[key]) return UNIT_ALIASES[key];
+      return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+    }
+
+    function cleanChatLine(line) {
+      return line
+        .replace(/^[-•*+]\s*/, "")
+        .replace(/\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseOrderLine(rawLine) {
+      const line = cleanChatLine(rawLine);
+      if (!line) return null;
+
+      const unitPattern = UNIT_REGEX_LIST.join("|");
+
+      // Dạng 1: [Tên/mã hàng] [Số lượng] [Đơn vị] -> VD: "VM 13 1 THÙNG", "DÂY ĐIỆN 3 CUỘN"
+      const reWithUnit = new RegExp(
+        `^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(${unitPattern})$`,
+        "i"
+      );
+      let m = line.match(reWithUnit);
+      if (m) {
+        const name = m[1].trim();
+        const qty = parseFloat(m[2].replace(",", "."));
+        const unit = normalizeUnit(m[3]);
+        if (name && qty > 0) return { name, qty, unit };
+      }
+
+      // Dạng 2: [Tên/mã hàng] x [Số lượng] [Đơn vị tuỳ chọn] -> VD: "BÓP 3M x2 CÂY"
+      const reCross = new RegExp(
+        `^(.+?)\s*[xX*]\s*(\d+(?:[.,]\d+)?)\s*(${unitPattern})?$`,
+        "i"
+      );
+      m = line.match(reCross);
+      if (m) {
+        const name = m[1].trim();
+        const qty = parseFloat(m[2].replace(",", "."));
+        const unit = normalizeUnit(m[3] || "Cái");
+        if (name && qty > 0) return { name, qty, unit };
+      }
+
+      // Dạng 3: [Tên/mã hàng] [Số lượng] -> mặc định phân loại "Cái"
+      const reQtyOnly = /^(.+?)\s+(\d+(?:[.,]\d+)?)$/;
+      m = line.match(reQtyOnly);
+      if (m) {
+        const name = m[1].trim();
+        const qty = parseFloat(m[2].replace(",", "."));
+        if (name && qty > 0) return { name, qty, unit: "Cái" };
+      }
+
+      return null;
+    }
+
+    function addOrMergeItem({ name, qty, unit }, sourceLabel = "Tự thêm") {
+      const stamp = getStamp().short;
+      const normName = stripAccents(name).toLowerCase();
+      const normUnit = stripAccents(unit).toLowerCase();
+
+      const existing = state.items.find(
+        (it) =>
+          stripAccents(it.name).toLowerCase() === normName &&
+          stripAccents(it.unit).toLowerCase() === normUnit
+      );
+
+      if (existing) {
+        existing.needed += qty;
+        existing.updatedAt = stamp;
+        state.logs.unshift(`[${stamp}] ${sourceLabel}: +${qty} ${existing.unit} vào "${existing.name}" (Tổng cần: ${existing.needed})`);
+      } else {
+        state.items.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name,
+          needed: qty,
+          picked: 0,
+          unit,
+          createdAt: stamp,
+          pickedAt: "",
+          updatedAt: stamp
+        });
+        state.logs.unshift(`[${stamp}] ${sourceLabel}: "${name}" — Cần ${qty} ${unit}`);
+      }
+      state.logs = state.logs.slice(0, 100);
+    }
+
+    function processAutoText(rawText, forceAll = false) {
+      if (!rawText || !rawText.trim()) return;
+      const lines = rawText.split(/?
+/);
+      let addedCount = 0;
+
+      lines.forEach((rawLine, idx) => {
+        const cleaned = cleanChatLine(rawLine);
+        if (!cleaned) return;
+
+        // Khi đang gõ, đợi xuống dòng hoặc hết thời gian debounce cho dòng cuối
+        const isLastIncomplete = !forceAll && idx === lines.length - 1 && !/?
+$/.test(rawText);
+        if (isLastIncomplete) return;
+
+        const lineKey = stripAccents(cleaned).toLowerCase();
+        if (!forceAll && state.processedLines[lineKey]) return;
+
+        const parsed = parseOrderLine(cleaned);
+        if (parsed) {
+          addOrMergeItem(parsed, "Dán nhanh");
+          state.processedLines[lineKey] = Date.now();
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        saveState();
+        render();
+        showToast(`Đã tự động thêm ${addedCount} món vào đơn`);
+      }
+    }
+
+    function updatePicked(id, nextPicked) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      const clamped = Math.max(0, nextPicked);
+      if (clamped === item.picked) return;
+
+      const stamp = getStamp().short;
+      if (!state.startTime && clamped > 0) {
+        state.startTime = stamp;
+      }
+      if (clamped > item.picked) {
+        state.lastPickTime = stamp;
+        item.pickedAt = stamp;
+      }
+
+      item.picked = clamped;
+      item.updatedAt = stamp;
+
+      const statusText = item.picked >= item.needed
+        ? "ĐÃ LẤY ĐỦ"
+        : `Còn thiếu ${item.needed - item.picked} ${item.unit}`;
+
+      state.logs.unshift(`[${stamp}] Lấy "${item.name}": ${item.picked}/${item.needed} ${item.unit} (${statusText})`);
+      state.logs = state.logs.slice(0, 100);
+      saveState();
+      render();
+    }
+
+    function changePicked(id, delta) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      updatePicked(id, item.picked + delta);
+    }
+
+    function fillItemDone(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      updatePicked(id, item.needed);
+    }
+
+    function removeItem(id) {
+      const idx = state.items.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const removed = state.items[idx];
+      state.items.splice(idx, 1);
+      state.logs.unshift(`[${getStamp().short}] Xoá "${removed.name}" (${removed.unit}) khỏi đơn`);
+      saveState();
+      render();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const totalItems = state.items.length;
+      const doneItems = state.items.filter((it) => it.picked >= it.needed && it.needed > 0).length;
+      const missingItems = Math.max(0, totalItems - doneItems);
+
+      const totalNeeded = state.items.reduce((acc, it) => acc + it.needed, 0);
+      const totalPicked = state.items.reduce((acc, it) => acc + Math.min(it.picked, it.needed), 0);
+      const pct = totalNeeded > 0 ? Math.min(100, Math.round((totalPicked / totalNeeded) * 100)) : 0;
+
+      document.getElementById("sumItems").textContent = totalItems;
+      document.getElementById("sumDone").textContent = doneItems;
+      document.getElementById("sumMissing").textContent = missingItems;
+      document.getElementById("progressText").textContent = `${totalPicked} / ${totalNeeded} đơn vị (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("startTimeText").textContent = state.startTime || "Chưa bắt đầu";
+      document.getElementById("lastPickTimeText").textContent = state.lastPickTime || "Chưa lấy món nào";
+
+      const noticeEl = document.getElementById("statusNotice");
+      if (!totalItems) {
+        noticeEl.className = "notice";
+        noticeEl.innerHTML = `Chưa có hàng trong đơn. Dán tin nhắn dạng <b>VM 13 1 THÙNG</b> hoặc <b>DÂY ĐIỆN 2 CUỘN</b> vào ô trên để tự thêm.`;
+      } else if (missingItems === 0) {
+        noticeEl.className = "notice done";
+        noticeEl.innerHTML = `✅ <b>Đã lấy đủ toàn bộ ${totalItems} mặt hàng!</b> (Chốt lúc ${escapeHtml(state.lastPickTime || getStamp().short)})`;
+      } else {
+        noticeEl.className = "notice";
+        noticeEl.innerHTML = `⚠️ <b>Chưa đủ đơn:</b> Đã xong ${doneItems}/${totalItems} mặt hàng, còn thiếu <b>${missingItems}</b> mặt hàng.`;
+      }
+
+      // Thống kê phân loại theo Thùng / Cái / Cuộn / Cây / Sợi...
+      const unitMap = {};
+      state.items.forEach((it) => {
+        if (!unitMap[it.unit]) unitMap[it.unit] = { picked: 0, needed: 0 };
+        unitMap[it.unit].picked += it.picked;
+        unitMap[it.unit].needed += it.needed;
+      });
+      const unitSummaryEl = document.getElementById("unitSummary");
+      unitSummaryEl.innerHTML = Object.entries(unitMap)
+        .map(([u, val]) => `<span class="unit-chip">${escapeHtml(u)}: ${val.picked}/${val.needed}</span>`)
+        .join("");
+
+      // Lọc danh sách
+      const q = stripAccents(document.getElementById("searchInput").value.trim().toLowerCase());
+      const filtered = state.items.filter((it) => {
+        if (currentFilter === "MISSING" && it.picked >= it.needed) return false;
+        if (currentFilter === "DONE" && it.picked < it.needed) return false;
+        if (
+          currentFilter !== "ALL" &&
+          currentFilter !== "MISSING" &&
+          currentFilter !== "DONE" &&
+          stripAccents(it.unit).toLowerCase() !== stripAccents(currentFilter).toLowerCase()
+        ) {
+          return false;
+        }
+        if (q) {
+          const hay = stripAccents(`${it.name} ${it.unit}`).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("itemsContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="sub" style="margin-top:12px;">Không có mặt hàng nào khớp bộ lọc hiện tại.</div>`;
+      } else {
+        container.innerHTML = filtered
+          .map((it) => {
+            const isDone = it.picked >= it.needed;
+            const missingQty = Math.max(0, it.needed - it.picked);
+            return `
+              <div class="item ${isDone ? "is-done" : ""}">
+                <div class="item-head">
+                  <div>
+                    <div class="item-title">
+                      ${escapeHtml(it.name)}
+                      <span class="unit-tag">${escapeHtml(it.unit)}</span>
+                    </div>
+                    <div class="item-meta">
+                      Cần lấy: <b>${it.needed} ${escapeHtml(it.unit)}</b> • Thêm lúc: ${escapeHtml(it.createdAt || "-")}
+                      ${it.pickedAt ? `<br/>Lấy gần nhất: <b>${escapeHtml(it.pickedAt)}</b>` : ""}
+                    </div>
+                  </div>
+                  <span class="badge ${isDone ? "ok" : "warn"}">
+                    ${isDone ? "ĐÃ LẤY ĐỦ" : `THIẾU ${missingQty} ${escapeHtml(it.unit)}`}
+                  </span>
+                </div>
+                <div class="item-controls">
+                  <div class="qty-group">
+                    <button class="qty-btn" type="button" onclick="changePicked('${it.id}', -1)">−</button>
+                    <strong style="min-width:68px;text-align:center;font-size:15px;">${it.picked} / ${it.needed}</strong>
+                    <button class="qty-btn" type="button" onclick="changePicked('${it.id}', 1)">+</button>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    ${!isDone ? `<button class="quick-fill-btn" type="button" onclick="fillItemDone('${it.id}')">✓ Lấy đủ</button>` : ""}
+                    <button class="btn" type="button" style="padding:7px 10px;font-size:12px;" onclick="removeItem('${it.id}')">Xoá</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const logEl = document.getElementById("logList");
+      logEl.innerHTML = state.logs.length
+        ? state.logs.map((l) => `<div class="log-entry">${escapeHtml(l)}</div>`).join("")
+        : `<div class="log-entry">Chưa có lịch sử lấy hàng.</div>`;
+    }
+
+    // Sự kiện dán nhanh & tự thêm khi ngưng gõ
+    const autoInput = document.getElementById("autoMsgInput");
+    autoInput.addEventListener("paste", () => {
+      setTimeout(() => {
+        processAutoText(autoInput.value, true);
+      }, 30);
+    });
+
+    autoInput.addEventListener("input", () => {
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        processAutoText(autoInput.value, false);
+      }, 650);
+    });
+
+    // Thêm lẻ thủ công
+    document.getElementById("manualAddBtn").addEventListener("click", () => {
+      const code = document.getElementById("manualCode").value.trim();
+      const nameRaw = document.getElementById("manualName").value.trim();
+      const qty = parseFloat(document.getElementById("manualQty").value);
+      const unit = document.getElementById("manualUnit").value;
+
+      const fullName = [code, nameRaw].filter(Boolean).join(" - ");
+      if (!fullName) {
+        showToast("Vui lòng nhập tên hoặc mã hàng");
+        return;
+      }
+      if (!qty || qty <= 0) {
+        showToast("Số lượng phải lớn hơn 0");
+        return;
+      }
+
+      addOrMergeItem({ name: fullName, qty, unit }, "Thêm lẻ");
+      saveState();
+      render();
+      document.getElementById("manualCode").value = "";
+      document.getElementById("manualName").value = "";
+      document.getElementById("manualQty").value = "1";
+      showToast(`Đã thêm "${fullName}"`);
+    });
+
+    // Tabs phân loại
+    document.getElementById("filterTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    document.getElementById("clearInputBtn").addEventListener("click", () => {
+      autoInput.value = "";
+      state.processedLines = {};
+      saveState();
+      showToast("Đã xoá ô dán tin nhắn");
+    });
+
+    document.getElementById("copyReportBtn").addEventListener("click", async () => {
+      if (!state.items.length) {
+        showToast("Chưa có mặt hàng nào để báo cáo");
+        return;
+      }
+      const stamp = getStamp().short;
+      const lines = [
+        `BÁO CÁO SOẠN HÀNG (${stamp})`,
+        `Bắt đầu: ${state.startTime || "Chưa bắt đầu"} | Lấy gần nhất: ${state.lastPickTime || "-"}`,
+        ...state.items.map((it) => {
+          const st = it.picked >= it.needed ? "ĐỦ" : `THIẾU ${it.needed - it.picked} ${it.unit}`;
+          return `- ${it.name}: ${it.picked}/${it.needed} ${it.unit} [${st}]`;
+        })
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("
+"));
+        showToast("Đã sao chép báo cáo thiếu/đủ");
+      } catch (e) {
+        showToast("Không thể truy cập bộ nhớ tạm");
+      }
+    });
+
+    document.getElementById("resetPickedBtn").addEventListener("click", () => {
+      const stamp = getStamp().short;
+      state.items.forEach((it) => {
+        it.picked = 0;
+        it.pickedAt = "";
+        it.updatedAt = stamp;
+      });
+      state.startTime = "";
+      state.lastPickTime = "";
+      state.logs.unshift(`[${stamp}] Đặt lại toàn bộ số lượng đã lấy về 0`);
+      saveState();
+      render();
+      showToast("Đã đặt lại số lượng đã lấy");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      state.items = [];
+      state.processedLines = {};
+      state.startTime = "";
+      state.lastPickTime = "";
+      state.logs.unshift(`[${getStamp().short}] Xoá toàn bộ danh sách đơn`);
+      saveState();
+      render();
+      showToast("Đã xoá toàn bộ đơn");
+    });
+
+    document.getElementById("clearLogsBtn").addEventListener("click", () => {
+      state.logs = [];
+      saveState();
+      render();
+      showToast("Đã xoá lịch sử thời gian");
+    });
+
+    function tickClock() {
+      document.getElementById("liveClock").textContent = getStamp().clock;
+    }
+
+    tickClock();
+    setInterval(tickClock, 1000);
+    render();
+  </script>
+</body>
+</html>
